@@ -3,20 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090d1d" />
+  <meta name="description" content="Compare AI tools and SaaS products with clear free-plan limits, pricing and verification details." />
   <title>ToolLedger — Know the limits before you subscribe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <div class="brand">
+      <a class="brand" href="#" aria-label="ToolLedger home">
         <span class="brand-mark" aria-hidden="true">TL</span>
-        <div>
+        <span class="brand-copy">
           <strong>ToolLedger</strong>
-          <p class="tagline">Know the limits before you subscribe</p>
-        </div>
-      </div>
-      <nav class="nav">
+          <span class="tagline">Know the limits before you subscribe</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
         <a href="#tools">Tools</a>
         <a href="#disclosure">Disclosure</a>
       </nav>
@@ -24,33 +30,64 @@
   </header>
 
   <div class="disclosure-bar" id="disclosure">
-    <div class="container">
-      <strong>Disclosure:</strong> Research-based software ledger for US, UK, Canada, and Australia. Some links may become affiliate links once verified and approved.
+    <div class="container disclosure-inner">
+      <span class="disclosure-label">Disclosure:</span>
+      <span>Research-based software ledger for US, UK, Canada, and Australia. Some links may become affiliate links once verified and approved.</span>
     </div>
   </div>
 
-  <main class="container" id="tools">
-    <section class="controls">
-      <input id="searchInput" type="search" placeholder="Search category or ID (e.g. TOOL-001)..." />
-      <select id="currencyFilter" aria-label="Filter by billing currency">
-        <option value="ALL">All Currencies</option>
-        <option value="USD">USD (USA)</option>
-        <option value="GBP">GBP (UK)</option>
-        <option value="CAD">CAD (Canada)</option>
-        <option value="AUD">AUD (Australia)</option>
-      </select>
+  <main class="container main-content" id="tools">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-kicker"><span class="kicker-dot"></span> AI TOOLS &amp; SAAS DIRECTORY</div>
+      <h1 id="hero-title">Discover smarter tools. Make<br class="desktop-break" /> <span>better decisions.</span></h1>
+      <p class="hero-copy">Clear pricing. Honest limits. Better software choices.</p>
+      <div class="controls" role="search">
+        <label class="search-wrap">
+          <span class="sr-only">Search tools</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="searchInput" type="search" placeholder="Search tools, categories or ID (e.g. TOOL-001)..." autocomplete="off" />
+        </label>
+        <label class="select-wrap">
+          <span class="sr-only">Filter by billing currency</span>
+          <select id="currencyFilter" aria-label="Filter by billing currency">
+            <option value="ALL">All Currencies</option>
+            <option value="USD">USD · USA</option>
+            <option value="GBP">GBP · UK</option>
+            <option value="CAD">CAD · Canada</option>
+            <option value="AUD">AUD · Australia</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </label>
+      </div>
+      <div class="hero-footnote"><span class="footnote-icon">✓</span> Only independently verified listings are published.</div>
     </section>
 
-    <section id="cardsGrid" class="grid" aria-live="polite"></section>
+    <section class="directory" aria-labelledby="directory-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-eyebrow">THE DIRECTORY</p>
+          <h2 id="directory-title">Explore software</h2>
+          <p class="section-description">Compare the details that matter before choosing a plan.</p>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite">Loading listings…</p>
+      </div>
+      <div id="cardsGrid" class="grid" aria-live="polite" aria-busy="true"></div>
+      <noscript><p class="notice">Please enable JavaScript to view the directory.</p></noscript>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ToolLedger • Data synced from <code>AI_SaaS_Affiliate_Master_DB</code></span>
-      <span>No fake testimonials • Verify official pricing before purchase</span>
+      <div class="footer-brand">
+        <span class="footer-mark">TL</span>
+        <span><strong>ToolLedger</strong><small>Know the limits before you subscribe</small></span>
+      </div>
+      <div class="footer-notes">
+        <span>Data synced from <code>AI_SaaS_Affiliate_Master_DB</code></span>
+        <span>No fake testimonials · Verify official pricing before purchase</span>
+      </div>
     </div>
+    <div class="container copyright">© <span id="currentYear">2026</span> ToolLedger. Research first. Subscribe wisely.</div>
   </footer>
-
-  <script src="app.js"></script>
 </body>
 </html>
