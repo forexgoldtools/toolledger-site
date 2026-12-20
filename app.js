@@ -10,47 +10,60 @@
 
   let tools = [];
 
-  const text = (value) => {
+  // Normalize and safely read text
+  function text(value) {
     const normalized = String(value ?? "").trim();
-    return normalized && normalized.toUpperCase() !== "UNVERIFIED"
+
+    return normalized &&
+      normalized.toUpperCase() !== "UNVERIFIED"
       ? normalized
       : "";
-  };
-
-  function inferCurrency(row) {
-  const pricing = text(
-    row["Paid Pricing (Note Currency)"]
-  ).toUpperCase();
-
-  if (/\bINR\b|₹/.test(pricing)) return "INR";
-  if (/\bGBP\b|£/.test(pricing)) return "GBP";
-  if (/\bCAD\b|C\$/.test(pricing)) return "CAD";
-  if (/\bAUD\b|A\$/.test(pricing)) return "AUD";
-  if (/\bUSD\b|US\$/.test(pricing)) return "USD";
-
-  return "ALL";
-
   }
 
+  // Detect billing currency
+  function inferCurrency(row) {
+    const pricing = text(
+      row["Paid Pricing (Note Currency)"]
+    ).toUpperCase();
+
+    if (/\bINR\b|₹/.test(pricing)) return "INR";
+    if (/\bGBP\b|£/.test(pricing)) return "GBP";
+    if (/\bCAD\b|C\$/.test(pricing)) return "CAD";
+    if (/\bAUD\b|A\$/.test(pricing)) return "AUD";
+    if (/\bUSD\b|US\$/.test(pricing)) return "USD";
+
+    return "ALL";
+  }
+
+  // Only publish verified records with valid details
   function isPublishable(row) {
+    if (!row || typeof row !== "object") return false;
+
     const status = text(row["Verification status"]).toUpperCase();
     const name = text(row["Tool Name"]);
-    const officialUrl = text(row["Official URL"]);
+    const officialUrl = safeHttpsUrl(text(row["Official URL"]));
 
-    return status === "VERIFIED" &&
+    return (
+      status === "VERIFIED" &&
       Boolean(name) &&
-      Boolean(officialUrl);
+      Boolean(officialUrl)
+    );
   }
 
+  // Allow HTTPS links only
   function safeHttpsUrl(value) {
     try {
       const url = new URL(value);
-      return url.protocol === "https:" ? url.href : "";
+
+      return url.protocol === "https:"
+        ? url.href
+        : "";
     } catch {
       return "";
     }
   }
 
+  // Add card detail safely
   function addDetail(card, label, value) {
     if (!value) return;
 
@@ -69,6 +82,7 @@
     card.append(wrapper);
   }
 
+  // Create one tool card
   function createCard(row) {
     const card = document.createElement("article");
     card.className = "card";
@@ -78,7 +92,8 @@
 
     const category = document.createElement("span");
     category.className = "category-pill";
-    category.textContent = text(row["Category"]) || "Software";
+    category.textContent =
+      text(row["Category"]) || "Software";
 
     const verified = document.createElement("span");
     verified.className = "verified-pill";
@@ -113,13 +128,17 @@
     const date = document.createElement("span");
     date.className = "verified-date";
 
-    date.textContent = text(row["Last verified date"])
-      ? `Checked: ${text(row["Last verified date"])}`
+    const verifiedDate = text(row["Last verified date"]);
+
+    date.textContent = verifiedDate
+      ? `Checked: ${verifiedDate}`
       : "Verification date not supplied";
 
     bottom.append(date);
 
-    const officialUrl = safeHttpsUrl(text(row["Official URL"]));
+    const officialUrl = safeHttpsUrl(
+      text(row["Official URL"])
+    );
 
     if (officialUrl) {
       const link = document.createElement("a");
@@ -138,7 +157,12 @@
     return card;
   }
 
+  // Render filtered listings
   function render() {
+    if (!grid || !searchInput || !currencyFilter || !resultCount) {
+      return;
+    }
+
     const query = searchInput.value.trim().toLowerCase();
     const currency = currencyFilter.value;
 
@@ -150,7 +174,8 @@
       const category = text(row["Category"]).toLowerCase();
       const targetUsers = text(row["Target Users"]).toLowerCase();
 
-      const matchesQuery = !query ||
+      const matchesQuery =
+        !query ||
         [id, name, category, targetUsers].some(
           (field) => field.includes(query)
         );
@@ -158,14 +183,15 @@
       const rowCurrency = inferCurrency(row);
 
       const matchesCurrency =
-        currency === "ALL" || rowCurrency === currency;
+        currency === "ALL" ||
+        rowCurrency === currency;
 
       return matchesQuery && matchesCurrency;
     });
 
     grid.replaceChildren();
 
-    if (visible.length) {
+    if (visible.length > 0) {
       const fragment = document.createDocumentFragment();
 
       visible.forEach((row) => {
@@ -202,8 +228,14 @@
     grid.setAttribute("aria-busy", "false");
   }
 
+  // Load directory data
   async function loadTools() {
+    if (!grid || !resultCount) return;
+
     try {
+      grid.setAttribute("aria-busy", "true");
+      resultCount.textContent = "Loading listings…";
+
       const response = await fetch("./tools.json", {
         cache: "no-store"
       });
@@ -214,17 +246,26 @@
 
       const data = await response.json();
 
-      tools = Array.isArray(data) ? data : [];
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid tools.json format");
+      }
+
+      tools = data.filter(
+        (row) => row && typeof row === "object"
+      );
 
       render();
+
     } catch (error) {
+      console.error("ToolLedger loading error:", error);
+
       grid.replaceChildren();
 
       const notice = document.createElement("p");
       notice.className = "notice";
 
       notice.textContent =
-        `Unable to load the directory data (${error.message}). Please check that tools.json is available in the site root.`;
+        `Unable to load directory data: ${error.message}. Please check tools.json.`;
 
       grid.append(notice);
 
@@ -233,10 +274,23 @@
     }
   }
 
-  searchInput.addEventListener("input", render);
-  currencyFilter.addEventListener("change", render);
+  // Event listeners
+  if (searchInput) {
+    searchInput.addEventListener("input", render);
+  }
 
-  yearNode.textContent = String(new Date().getFullYear());
+  if (currencyFilter) {
+    currencyFilter.addEventListener("change", render);
+  }
 
+  // Current year
+  if (yearNode) {
+    yearNode.textContent = String(
+      new Date().getFullYear()
+    );
+  }
+
+  // Start directory
   loadTools();
+
 })();
