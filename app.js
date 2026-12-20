@@ -29,7 +29,7 @@
   if (/\bUSD\b|US\$/.test(pricing)) return "USD";
 
   return "ALL";
-}
+
   }
 
   function isPublishable(row) {
