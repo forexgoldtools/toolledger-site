@@ -18,14 +18,18 @@
   };
 
   function inferCurrency(row) {
-    const pricing = text(row["Paid Pricing (Note Currency)"]).toUpperCase();
+  const pricing = text(
+    row["Paid Pricing (Note Currency)"]
+  ).toUpperCase();
 
-    if (pricing.includes("GBP")) return "GBP";
-    if (pricing.includes("CAD")) return "CAD";
-    if (pricing.includes("AUD")) return "AUD";
-    if (pricing.includes("USD")) return "USD";
+  if (/\bINR\b|₹/.test(pricing)) return "INR";
+  if (/\bGBP\b|£/.test(pricing)) return "GBP";
+  if (/\bCAD\b|C\$/.test(pricing)) return "CAD";
+  if (/\bAUD\b|A\$/.test(pricing)) return "AUD";
+  if (/\bUSD\b|US\$/.test(pricing)) return "USD";
 
-    return "ALL";
+  return "ALL";
+}
   }
 
   function isPublishable(row) {
